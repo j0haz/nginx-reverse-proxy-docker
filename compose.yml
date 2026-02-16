@@ -1,0 +1,20 @@
+services:
+  nginx-reverse-proxy:
+    build: ./docker/
+    container_name: nginx-reverse-proxy-server
+    environment:
+      env_file: .env
+    ports:
+      - "$PUBLIC_ADDR:80:80"   # public http
+      - "$PUBLIC_ADDR:443:443" # public https
+    volumes:
+      - "./config/ssl:/etc/nginx/ssl:ro"  # Bind mount for SSL certificates
+      - "./config/conf/nginx.conf:/etc/nginx/nginx.conf:ro"  # Bind mount for nginx config
+      - "./config/conf/conf.d:/etc/nginx/conf.d:ro"  # Bind mount for additional configs
+      - "./docker/logs/:/var/log/nginx/:rw" # Bind mount for access.log
+    networks:
+      - web-backbone
+
+networks:
+  web-backbone:
+    external: true
