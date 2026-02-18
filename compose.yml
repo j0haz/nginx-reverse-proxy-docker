@@ -1,7 +1,7 @@
 services:
   nginx-reverse-proxy:
     build: ./docker/
-    container_name: nginx-reverse-proxy-server
+    container_name: nginx-reverse-proxy-docker
     environment:
       env_file: .env
     ports:
