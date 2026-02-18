@@ -1,6 +1,6 @@
 services:
   nginx-reverse-proxy:
-    build: ./docker/
+    build: ./docker/  # build image from given directory
     container_name: nginx-reverse-proxy-docker
     environment:
       env_file: .env
@@ -14,6 +14,7 @@ services:
       - "./docker/logs/:/var/log/nginx/:rw" # Bind mount for access.log
     networks:
       - web-backbone
+    restart: on-failure:3   # https://docs.docker.com/reference/compose-file/services/#restart
 
 networks:
   web-backbone:
