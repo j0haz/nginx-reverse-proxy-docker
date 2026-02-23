@@ -5,13 +5,11 @@ services:
     environment:
       env_file: .env
     ports:
-      - "$PUBLIC_ADDR:80:80"   # public http
-      - "$PUBLIC_ADDR:443:443" # public https
+      - "$PUBLIC_ADDR:80:8080"    # http
+      - "$PUBLIC_ADDR:443:8443"   # https
     volumes:
-      - "./config/ssl:/etc/nginx/ssl:ro"  # Bind mount for SSL certificates
-      - "./config/conf/nginx.conf:/etc/nginx/nginx.conf:ro"  # Bind mount for nginx config
-      - "./config/conf/conf.d:/etc/nginx/conf.d:ro"  # Bind mount for additional configs
-      - "./docker/logs/:/var/log/nginx/:rw" # Bind mount for access.log
+      - "./docker/config/conf/nginx.conf:/etc/nginx/nginx.conf:ro"     # Bind mount for nginx config
+      - "./docker/config/conf/conf.d:/etc/nginx/conf.d:ro"             # Bind mount for additional configs
     networks:
       - web-backbone
     restart: on-failure:3   # https://docs.docker.com/reference/compose-file/services/#restart
