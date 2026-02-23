@@ -18,23 +18,21 @@ All composes/containers must be within the same docker network to enable contain
 The configuration will be bind-mounted into the container along with the TLS keys and the access.log The advantage is that the server does not have to be fully restarted on changes.
 <br>
 To change configuration
-
-- Edit entries in `.env` (until now, it only defines the IP-address on which the server is listening)
-
-- Execute `bash init.sh` to create TLS-key-pair, access.log and the docker-network.
-
-- Adapt `conf/servers.conf` to <br>
+- edit entries in `.env` (until now, it only defines the IP-address on which the server is listening)
+- execute `bash init.sh` to create TLS-key-pair and the docker-network. If you have TLS-keys already copy them here (tls.key and tls.crt).
+- adapt `conf/servers.conf` to <br>
     - create virtual endpoints with the `server` directive<br>
-    - specify web routing via request path matching to internal upstream docker containers
+    - specify web routing via request-URI matching to forward requests to internal upstream docker containers
 
 #### Example servers.conf:
-The following example configuration shows how to tell nginx to listen on port 80 and port 443.\
-To enable name resolution of docker container names containers/composes should be in the same docker network (look in [compose.yml](compose.yml) and [init.sh](init.sh) ). <br>
+The following example configuration shows how to tell nginx to listen on port 8080 and port 8443.\
+In [compose.yml](compose.yml) those ports will be mapped to host port 80 and 443 (default ports for http and https).\
+To enable name resolution of docker container names containers/composes may be in the same docker network (look in [compose.yml](compose.yml) and [init.sh](init.sh) ). <br>
 
-On port 80 all requests will be upgraded to https.
+On port 8080 all requests will be upgraded to https.
 ```
 server {
-    listen 80;
+    listen 8080;
     server_tokens off;
 
     # Redirect all HTTP traffic to HTTPS
@@ -42,10 +40,10 @@ server {
 }
 ```
 
-On port 443 all requests whose path starts with `/api` will be forwarded to the container with the name `api-handler` and port 8080.
+On port 8443 all requests whose path starts with `/api` will be forwarded to the container with the name `api-handler` and port 8080.
 ```
 server {
-    listen 443 ssl;
+    listen 8443 ssl;
     ...
     location /api {    
         set $upstream api-handler:8080;  # Use a variable for proxy_pass
@@ -58,9 +56,8 @@ server {
     ...
 }
 ```
+For more details look into [servers.conf](docker/config/conf/conf.d/servers.conf).
 
-For more details look into [servers.conf](config/conf/conf.d/servers.conf).
 
-# reload configuration
-Whenever the nginx-configruation is changed while the compose is up, nginx inside the container has to be reloaded to ingest the new configuration changes (pseudo-hot-reload). <br>
-`bash utils/reload_nginx.sh`
+## reload configuration
+Whenever you change the nginx-configuration, you need to restart/reload nginx or directly the whole compose.
